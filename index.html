@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Servicio suspendido por falta de pago</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--vino:#B3171D;--vino-osc:#8E1015;--rosa:#F4F2F2;--linea:#DDD8D8;--tinta:#161616;--suave:#5E5858;--wa:#128C4A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--rosa);color:var(--tinta);font:400 17px/1.5 "Public Sans",system-ui,Arial,sans-serif}
+h1,.nro{font-family:"Bricolage Grotesque","Public Sans",Arial,sans-serif}
+.wrap{max-width:680px;margin:0 auto;padding:0 18px}
+
+header{color:#fff;background:var(--tinta);text-align:center;padding:16px 0;border-bottom:5px solid var(--vino)}
+header img{height:58px;width:auto;display:inline-block;vertical-align:middle}
+
+.hero{background:var(--vino);color:#fff;padding:34px 0 40px;text-align:center}
+.hero h1{margin:0 0 10px;font-size:clamp(28px,7vw,40px);line-height:1.08;font-weight:800;letter-spacing:-.02em}
+.hero p{margin:0;color:#FBE0E0}
+
+.card{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--linea);border:1px solid var(--linea);border-radius:16px;overflow:hidden;margin:-22px 0 0;position:relative}
+.cuenta{background:#fff;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px 14px}
+.cuenta:last-child:nth-child(odd){grid-column:1/-1}
+.banco{font-size:13px;line-height:1.3;color:var(--suave);display:block}
+.nro{font-weight:800;font-size:clamp(17px,4.6vw,22px);letter-spacing:.02em;word-break:break-all;display:block}
+.copiar{flex:none;min-height:40px;padding:8px 14px;border:1.5px solid var(--vino);border-radius:10px;background:#fff;
+  color:var(--vino);font:600 14px "Public Sans",Arial,sans-serif;cursor:pointer}
+.copiar:hover,.copiar.ok{background:var(--vino);color:#fff}
+
+.wa{display:flex;align-items:center;justify-content:center;gap:10px;margin:18px 0 0;min-height:54px;border-radius:12px;
+  background:var(--wa);color:#fff;text-decoration:none;font-weight:600;font-size:18px}
+.wa:hover{background:#0E7340}
+.nota{margin:14px 0 0;font-size:14px;color:var(--suave);text-align:center}
+footer{margin-top:32px;padding:22px 0 28px;font-size:14px;color:#CFC9C9;text-align:center;background:var(--tinta)}
+footer strong{display:block;color:#fff;font:800 26px/1.1 "Bricolage Grotesque",Arial,sans-serif;letter-spacing:.14em;margin-bottom:4px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--tinta);outline-offset:3px}
+</style>
+</head>
+<body>
+
+<header><img alt="Logo" id="logo"></header>
+
+<section class="hero">
+  <div class="wrap">
+    <h1>Tu servicio de internet está suspendido por falta de pago</h1>
+    <p>Paga, envía el comprobante por WhatsApp y lo reactivamos.</p>
+  </div>
+</section>
+
+<main class="wrap">
+  <div class="card" id="cuentas" aria-label="Cuentas para pagar"></div>
+
+  <a class="wa" id="wa" href="#" target="_blank" rel="noopener">Enviar comprobante por WhatsApp</a>
+  <p class="nota" id="titular"></p>
+</main>
+
+<footer><div class="wrap" id="pie"></div></footer>
+
+<script>
+/* ====== EDITA SOLO ESTA PARTE ====== */
+const CONFIG = {
+  empresa: "ASTRONET",
+  correo: "contabilidad@astronet.ec",
+  logo: "logo.png",           // nombre del archivo del logo, o una URL completa
+  whatsapp: "593994891919",   // con código de país, sin + ni espacios
+  titular: "Titular: Grupo Empresarial Lojano&Asociados Cia. Ltda. · RUC 0190452298001",
+  cuentas: [
+    { banco: "JEP · Ahorros",                       numero: "406103624904" },
+    { banco: "La Merced · Ahorros",                 numero: "100126427" },
+    { banco: "Banco Guayaquil · Ahorros",           numero: "48944226" },
+    { banco: "Banco del Pacífico · Corriente",      numero: "8089213" },
+    { banco: "Jardín Azuayo · Ahorros",             numero: "2331766" },
+    { banco: "Banco Internacional · Corriente",     numero: "8000633402" },
+    { banco: "Banco Pichincha · Corriente · Cód. 58074", numero: "2100189974" },
+    { banco: "Banco del Austro · Ahorros",          numero: "700197123" },
+    { banco: "Banco del Austro · Corriente",        numero: "700359492" },
+    { banco: "Cooperco · Ahorros",                  numero: "4461370719" }
+  ]
+};
+/* =================================== */
+
+const cont = document.getElementById("cuentas");
+CONFIG.cuentas.forEach(c => {
+  const d = document.createElement("div");
+  d.className = "cuenta";
+  d.innerHTML = '<div><span class="banco"></span><span class="nro"></span></div><button class="copiar" type="button">Copiar</button>';
+  d.querySelector(".banco").textContent = c.banco;
+  d.querySelector(".nro").textContent = c.numero;
+  const b = d.querySelector(".copiar");
+  b.setAttribute("aria-label", "Copiar cuenta de " + c.banco);
+  b.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(c.numero); }
+    catch (e) { const t = document.createElement("textarea"); t.value = c.numero; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
+    b.textContent = "¡Copiado!"; b.classList.add("ok");
+    setTimeout(() => { b.textContent = "Copiar"; b.classList.remove("ok"); }, 1800);
+  });
+  cont.appendChild(d);
+});
+
+document.getElementById("wa").href = "https://wa.me/" + CONFIG.whatsapp + "?text=" +
+  encodeURIComponent("Hola, realicé el pago de mi servicio de internet. Adjunto el comprobante. Mi nombre y cédula: ");
+document.getElementById("titular").textContent = CONFIG.titular;
+const pie = document.getElementById("pie");
+pie.innerHTML = "<strong></strong><span></span>";
+pie.querySelector("strong").textContent = CONFIG.empresa;
+pie.querySelector("span").textContent = CONFIG.correo;
+document.getElementById("logo").src = CONFIG.logo;
+document.getElementById("logo").onerror = function(){ this.replaceWith(Object.assign(document.createElement("strong"),{textContent:CONFIG.empresa})); };
+</script>
+</body>
+</html>
